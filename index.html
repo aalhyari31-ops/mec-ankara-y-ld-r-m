@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>FinTeClub</title>
     <style>
         /* إخفاء شعار جيت هب بالكامل من اللعبة */
@@ -29,6 +30,59 @@
         .swal2-container {
             display: none !important;
         }
+
+        /* ===== إضافات التحكم للتلفون والتابلت والآيباد ===== */
+        html, body {
+            overscroll-behavior: none;
+            touch-action: none;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        #mobile-controls {
+            display: none;
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9998;
+            touch-action: none;
+        }
+
+        .touch-btn {
+            position: fixed;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.45);
+            border: 2px solid rgba(255, 255, 255, 0.55);
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: auto;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .touch-btn.active {
+            background: rgba(255, 255, 255, 0.35);
+            transform: scale(0.94);
+        }
+
+        /* أسهم الحركة (يسار الشاشة - مرفوعة قليلاً عن اسمك) */
+        #btn-w { bottom: 170px; left: 85px; }
+        #btn-s { bottom: 60px;  left: 85px; }
+        #btn-a { bottom: 115px; left: 25px; }
+        #btn-d { bottom: 115px; left: 145px; }
+
+        /* أزرار التحكم (يمين الشاشة) */
+        #btn-jump  { bottom: 55px;  right: 28px;  width: 66px; height: 66px; font-size: 14px; }
+        #btn-car   { bottom: 140px; right: 28px;  font-size: 14px; }
+        #btn-shift { bottom: 55px;  right: 110px; font-size: 13px; }
     </style>
 </head>
 <body>
@@ -36,10 +90,117 @@
     <!-- اسمك اللي رح يظهر في الزاوية تحت -->
     <div id="developer-name">Developed by Antonio | Antonio Bishik™</div>
 
+    <!-- أزرار اللمس (تظهر تلقائياً على التلفون والتابلت والآيباد فقط) -->
+    <div id="mobile-controls">
+        <div class="touch-btn" id="btn-w">▲</div>
+        <div class="touch-btn" id="btn-s">▼</div>
+        <div class="touch-btn" id="btn-a">◀</div>
+        <div class="touch-btn" id="btn-d">▶</div>
+
+        <div class="touch-btn" id="btn-jump">Jump</div>
+        <div class="touch-btn" id="btn-car">Car</div>
+        <div class="touch-btn" id="btn-shift">Run</div>
+    </div>
+
     <!-- أكواد تشغيل اللعبة الأساسية -->
     <script src="build/sketchbook.min.js"></script>
     <script>
-        const world = new Sketchbook.World('build/assets/world.glb');
+        const world = new Sketchbook.World('build/assets/world.gltf');
+
+        (function () {
+            const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+            if (!isTouch) return;
+
+            document.getElementById('mobile-controls').style.display = 'block';
+
+            const activeKeys = new Set();
+
+            function dispatchKey(type, code) {
+                window.dispatchEvent(new KeyboardEvent(type, {
+                    code: code,
+                    key: code,
+                    bubbles: true,
+                    cancelable: true
+                }));
+            }
+
+            function bindKey(id, code) {
+                const el = document.getElementById(id);
+
+                const press = (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (!activeKeys.has(code)) {
+                        activeKeys.add(code);
+                        el.classList.add('active');
+                        dispatchKey('keydown', code);
+                    }
+                };
+
+                const release = (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (activeKeys.has(code)) {
+                        activeKeys.delete(code);
+                        el.classList.remove('active');
+                        dispatchKey('keyup', code);
+                    }
+                };
+
+                el.addEventListener('touchstart', press, { passive: false });
+                el.addEventListener('touchend', release, { passive: false });
+                el.addEventListener('touchcancel', release, { passive: false });
+            }
+
+            bindKey('btn-w', 'KeyW');
+            bindKey('btn-s', 'KeyS');
+            bindKey('btn-a', 'KeyA');
+            bindKey('btn-d', 'KeyD');
+            bindKey('btn-jump', 'Space');
+            bindKey('btn-car', 'KeyF');
+            bindKey('btn-shift', 'ShiftLeft');
+
+            // تحريك الكاميرا بالسحب على أي مكان فارغ بالشاشة (يدعم اللمس المتعدد)
+            let camTouchId = null;
+            let lastX = 0;
+            let lastY = 0;
+
+            window.addEventListener('touchstart', (e) => {
+                for (const t of e.changedTouches) {
+                    if (!t.target.closest('.touch-btn') && camTouchId === null) {
+                        camTouchId = t.identifier;
+                        lastX = t.clientX;
+                        lastY = t.clientY;
+                    }
+                }
+            }, { passive: true });
+
+            window.addEventListener('touchmove', (e) => {
+                for (const t of e.changedTouches) {
+                    if (t.identifier === camTouchId) {
+                        e.preventDefault();
+                        const dx = (t.clientX - lastX) * 1.4;
+                        const dy = (t.clientY - lastY) * 1.4;
+                        lastX = t.clientX;
+                        lastY = t.clientY;
+                        if (world && world.cameraOperator) {
+                            world.cameraOperator.move(dx, dy);
+                        }
+                    }
+                }
+            }, { passive: false });
+
+            const endCam = (e) => {
+                for (const t of e.changedTouches) {
+                    if (t.identifier === camTouchId) {
+                        camTouchId = null;
+                    }
+                }
+            };
+
+            window.addEventListener('touchend', endCam, { passive: true });
+            window.addEventListener('touchcancel', endCam, { passive: true });
+        })();
     </script>
 </body>
 </html>
