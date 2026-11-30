@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>FinTeClub</title>
+    <title>MEC</title>
     <style>
         /* إخفاء شعار جيت هب بالكامل من اللعبة */
         .github-corner { 
@@ -21,17 +21,17 @@
             left: 20px;
             color: white;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            font-size: 18px;
+            font-size: 16px;
             font-weight: bold;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9); /* ظل أسود للنص عشان يقرأ بسهولة */
-            z-index: 9999; /* لإبقاء النص فوق كل شيء */
-            pointer-events: none; /* عشان ما يأثر على الماوس واللعب */
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
+            z-index: 9999;
+            pointer-events: none;
         }
         .swal2-container {
             display: none !important;
         }
 
-        /* ===== إضافات التحكم للتلفون والتابلت والآيباد ===== */
+        /* ===== نظام التحكم الزجاجي للهاتف والتابلت والآيباد ===== */
         html, body {
             overscroll-behavior: none;
             touch-action: none;
@@ -40,7 +40,7 @@
             user-select: none;
         }
 
-        #mobile-controls {
+        #mobile-ui {
             display: none;
             position: fixed;
             inset: 0;
@@ -49,40 +49,153 @@
             touch-action: none;
         }
 
-        .touch-btn {
+        /* قير البلايستيشن (Analog Joystick) */
+        #joystick-zone {
             position: fixed;
-            width: 58px;
-            height: 58px;
+            bottom: 58px;
+            left: 32px;
+            width: 132px;
+            height: 132px;
             border-radius: 50%;
-            background: rgba(0, 0, 0, 0.45);
-            border: 2px solid rgba(255, 255, 255, 0.55);
-            color: #ffffff;
-            font-family: 'Segoe UI', Tahoma, sans-serif;
-            font-size: 18px;
-            font-weight: bold;
+            background: rgba(15, 18, 25, 0.38);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1.5px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(255, 255, 255, 0.06);
+            pointer-events: auto;
+            touch-action: none;
             display: flex;
             align-items: center;
             justify-content: center;
+        }
+
+        #joystick-knob {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.92), rgba(180, 190, 210, 0.78));
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            transform: translate(0px, 0px);
+            transition: transform 0.06s ease-out;
+            pointer-events: none;
+        }
+
+        /* الأزرار الزجاجية على اليمين */
+        .hud-btn {
+            position: fixed;
+            border-radius: 50%;
+            background: rgba(15, 18, 25, 0.45);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
             pointer-events: auto;
             touch-action: none;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+            transition: transform 0.08s ease, background 0.08s ease, border-color 0.08s ease;
             -webkit-tap-highlight-color: transparent;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
         }
 
-        .touch-btn.active {
-            background: rgba(255, 255, 255, 0.35);
-            transform: scale(0.94);
+        .hud-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+            pointer-events: none;
         }
 
-        /* أسهم الحركة (يسار الشاشة - مرفوعة قليلاً عن اسمك) */
-        #btn-w { bottom: 170px; left: 85px; }
-        #btn-s { bottom: 60px;  left: 85px; }
-        #btn-a { bottom: 115px; left: 25px; }
-        #btn-d { bottom: 115px; left: 145px; }
+        .hud-btn.active {
+            transform: scale(0.92);
+            background: rgba(255, 255, 255, 0.28);
+            border-color: rgba(255, 255, 255, 0.85);
+        }
 
-        /* أزرار التحكم (يمين الشاشة) */
-        #btn-jump  { bottom: 55px;  right: 28px;  width: 66px; height: 66px; font-size: 14px; }
-        #btn-car   { bottom: 140px; right: 28px;  font-size: 14px; }
-        #btn-shift { bottom: 55px;  right: 110px; font-size: 13px; }
+        /* زر ركوب/نزول السيارة (مشترك) */
+        #btn-car {
+            width: 58px;
+            height: 58px;
+            bottom: 195px;
+            right: 28px;
+        }
+
+        /* ===== وضع المشي (On Foot) ===== */
+        #btn-jump {
+            width: 72px;
+            height: 72px;
+            bottom: 42px;
+            right: 28px;
+        }
+
+        #btn-run {
+            width: 60px;
+            height: 60px;
+            bottom: 118px;
+            right: 108px;
+        }
+
+        /* ===== وضع السيارة (In Car) ===== */
+        .car-only { display: none; }
+
+        /* دعسة البنزين (أنيقة وطويلة) */
+        #btn-gas {
+            width: 68px;
+            height: 112px;
+            border-radius: 20px;
+            bottom: 38px;
+            right: 28px;
+            background: rgba(20, 140, 80, 0.35);
+            border-color: rgba(80, 255, 160, 0.45);
+        }
+        #btn-gas.active {
+            background: rgba(30, 200, 110, 0.6);
+            border-color: #6effb3;
+        }
+
+        /* دعسة البريك / الريوس */
+        #btn-brake {
+            width: 68px;
+            height: 78px;
+            border-radius: 18px;
+            bottom: 38px;
+            right: 112px;
+            background: rgba(180, 40, 40, 0.35);
+            border-color: rgba(255, 100, 100, 0.45);
+        }
+        #btn-brake.active {
+            background: rgba(220, 50, 50, 0.65);
+            border-color: #ff8585;
+        }
+
+        /* زر التخميس (الهاندبريك / المسطرة) */
+        #btn-drift {
+            width: 64px;
+            height: 64px;
+            bottom: 128px;
+            right: 114px;
+            background: rgba(230, 150, 20, 0.35);
+            border-color: rgba(255, 200, 80, 0.55);
+        }
+        #btn-drift.active {
+            background: rgba(255, 175, 25, 0.7);
+            border-color: #ffe082;
+        }
+
+        @media (max-width: 768px) {
+            #developer-name {
+                bottom: 12px;
+                left: 16px;
+                font-size: 13px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -90,16 +203,41 @@
     <!-- اسمك اللي رح يظهر في الزاوية تحت -->
     <div id="developer-name">Developed by Antonio | Antonio Bishik™</div>
 
-    <!-- أزرار اللمس (تظهر تلقائياً على التلفون والتابلت والآيباد فقط) -->
-    <div id="mobile-controls">
-        <div class="touch-btn" id="btn-w">▲</div>
-        <div class="touch-btn" id="btn-s">▼</div>
-        <div class="touch-btn" id="btn-a">◀</div>
-        <div class="touch-btn" id="btn-d">▶</div>
+    <!-- واجهة التحكم باللمس -->
+    <div id="mobile-ui">
+        <!-- قير بلايستيشن -->
+        <div id="joystick-zone">
+            <div id="joystick-knob"></div>
+        </div>
 
-        <div class="touch-btn" id="btn-jump">Jump</div>
-        <div class="touch-btn" id="btn-car">Car</div>
-        <div class="touch-btn" id="btn-shift">Run</div>
+        <!-- زر ركوب / نزول -->
+        <div class="hud-btn" id="btn-car">
+            <svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>
+        </div>
+
+        <!-- أزرار المشي -->
+        <div class="hud-btn foot-only" id="btn-jump">
+            <svg viewBox="0 0 24 24"><path d="M12 4l-6 6h4v10h4V10h4z"/></svg>
+            <span>JUMP</span>
+        </div>
+        <div class="hud-btn foot-only" id="btn-run">
+            <svg viewBox="0 0 24 24"><path d="M13.49 5.48c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-3.6 13.9l1-4.4 2.1 2v6h2v-7.5l-2.1-2 .6-3c1.3 1.5 3.3 2.5 5.5 2.5v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1l-5.2 2.2v4.7h2v-3.4l1.8-.7-1.6 8.1-4.9-1-.4 2 7 1.4z"/></svg>
+            <span>RUN</span>
+        </div>
+
+        <!-- أزرار السيارة (تظهر تلقائياً عند الركوب) -->
+        <div class="hud-btn car-only" id="btn-gas">
+            <svg viewBox="0 0 24 24"><path d="M12 4l-7 8h4.5v8h5v-8H19z"/></svg>
+            <span>GAS</span>
+        </div>
+        <div class="hud-btn car-only" id="btn-brake">
+            <svg viewBox="0 0 24 24"><path d="M12 20l7-8h-4.5V4h-5v8H5z"/></svg>
+            <span>REV</span>
+        </div>
+        <div class="hud-btn car-only" id="btn-drift">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-2-13h4v6h-4zm0 8h4v2h-4z"/></svg>
+            <span>DRIFT</span>
+        </div>
     </div>
 
     <!-- أكواد تشغيل اللعبة الأساسية -->
@@ -111,63 +249,173 @@
             const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
             if (!isTouch) return;
 
-            document.getElementById('mobile-controls').style.display = 'block';
+            const ui = document.getElementById('mobile-ui');
+            ui.style.display = 'block';
 
-            const activeKeys = new Set();
+            const keyState = {};
 
-            function dispatchKey(type, code) {
-                window.dispatchEvent(new KeyboardEvent(type, {
+            // إرسال الأمر مباشرة لمحرك Sketchbook (الحل النهائي لعمل الأزرار)
+            function setKey(code, pressed) {
+                if (!!keyState[code] === pressed) return;
+                keyState[code] = pressed;
+
+                const fakeEvent = {
                     code: code,
                     key: code,
-                    bubbles: true,
-                    cancelable: true
+                    preventDefault: function () {},
+                    stopPropagation: function () {}
+                };
+
+                try {
+                    if (world && world.inputManager) {
+                        if (world.inputManager.inputReceiver && typeof world.inputManager.inputReceiver.handleKeyboardEvent === 'function') {
+                            world.inputManager.inputReceiver.handleKeyboardEvent(fakeEvent, code, pressed);
+                        } else if (pressed && typeof world.inputManager.onKeyDown === 'function') {
+                            world.inputManager.onKeyDown(fakeEvent);
+                        } else if (!pressed && typeof world.inputManager.onKeyUp === 'function') {
+                            world.inputManager.onKeyUp(fakeEvent);
+                        }
+                    }
+                } catch (err) {}
+
+                window.dispatchEvent(new KeyboardEvent(pressed ? 'keydown' : 'keyup', {
+                    code: code,
+                    key: code,
+                    bubbles: true
                 }));
             }
 
-            function bindKey(id, code) {
+            // ربط الأزرار
+            function bindButton(id, code) {
                 const el = document.getElementById(id);
+                if (!el) return;
 
-                const press = (e) => {
+                const down = (e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    if (!activeKeys.has(code)) {
-                        activeKeys.add(code);
-                        el.classList.add('active');
-                        dispatchKey('keydown', code);
-                    }
+                    el.classList.add('active');
+                    setKey(code, true);
                 };
 
-                const release = (e) => {
+                const up = (e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    if (activeKeys.has(code)) {
-                        activeKeys.delete(code);
-                        el.classList.remove('active');
-                        dispatchKey('keyup', code);
-                    }
+                    el.classList.remove('active');
+                    setKey(code, false);
                 };
 
-                el.addEventListener('touchstart', press, { passive: false });
-                el.addEventListener('touchend', release, { passive: false });
-                el.addEventListener('touchcancel', release, { passive: false });
+                el.addEventListener('touchstart', down, { passive: false });
+                el.addEventListener('touchend', up, { passive: false });
+                el.addEventListener('touchcancel', up, { passive: false });
             }
 
-            bindKey('btn-w', 'KeyW');
-            bindKey('btn-s', 'KeyS');
-            bindKey('btn-a', 'KeyA');
-            bindKey('btn-d', 'KeyD');
-            bindKey('btn-jump', 'Space');
-            bindKey('btn-car', 'KeyF');
-            bindKey('btn-shift', 'ShiftLeft');
+            bindButton('btn-car', 'KeyF');
+            bindButton('btn-jump', 'Space');
+            bindButton('btn-run', 'ShiftLeft');
+            bindButton('btn-gas', 'KeyW');
+            bindButton('btn-brake', 'KeyS');
+            bindButton('btn-drift', 'Space');
 
-            // تحريك الكاميرا بالسحب على أي مكان فارغ بالشاشة (يدعم اللمس المتعدد)
+            // التبديل التلقائي بين وضع المشي ووضع السيارة
+            let inVehicle = false;
+            const footBtns = document.querySelectorAll('.foot-only');
+            const carBtns = document.querySelectorAll('.car-only');
+
+            setInterval(() => {
+                if (!world || !world.inputManager || !world.inputManager.inputReceiver) return;
+                const rec = world.inputManager.inputReceiver;
+                const nowInVehicle = Boolean(rec.seats || rec.wheels || rec.isVehicle);
+
+                if (nowInVehicle !== inVehicle) {
+                    inVehicle = nowInVehicle;
+                    // تصفير الأزرار عند التبديل
+                    ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'Space', 'ShiftLeft'].forEach(k => setKey(k, false));
+                    footBtns.forEach(b => b.style.display = inVehicle ? 'none' : 'flex');
+                    carBtns.forEach(b => b.style.display = inVehicle ? 'flex' : 'none');
+                }
+            }, 250);
+
+            // قير البلايستيشن (Analog Joystick)
+            const joyZone = document.getElementById('joystick-zone');
+            const joyKnob = document.getElementById('joystick-knob');
+            let joyTouchId = null;
+            const maxRadius = 42;
+
+            function updateJoystick(clientX, clientY) {
+                const rect = joyZone.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                let dx = clientX - cx;
+                let dy = clientY - cy;
+                const dist = Math.hypot(dx, dy);
+
+                if (dist > maxRadius) {
+                    dx = (dx / dist) * maxRadius;
+                    dy = (dy / dist) * maxRadius;
+                }
+
+                joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+
+                const normX = dx / maxRadius;
+                const normY = dy / maxRadius;
+                const deadzone = 0.25;
+
+                // يمين وشمال شغالين دائماً (مشي وسيارة)
+                setKey('KeyA', normX < -deadzone);
+                setKey('KeyD', normX > deadzone);
+
+                // قدام وورا بالقير فقط وقت المشي (بالسيارة البنزين والبريك على اليمين)
+                if (!inVehicle) {
+                    setKey('KeyW', normY < -deadzone);
+                    setKey('KeyS', normY > deadzone);
+                }
+            }
+
+            joyZone.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (joyTouchId === null && e.changedTouches.length > 0) {
+                    const t = e.changedTouches[0];
+                    joyTouchId = t.identifier;
+                    updateJoystick(t.clientX, t.clientY);
+                }
+            }, { passive: false });
+
+            window.addEventListener('touchmove', (e) => {
+                for (const t of e.changedTouches) {
+                    if (t.identifier === joyTouchId) {
+                        e.preventDefault();
+                        updateJoystick(t.clientX, t.clientY);
+                    }
+                }
+            }, { passive: false });
+
+            const resetJoystick = (e) => {
+                for (const t of e.changedTouches) {
+                    if (t.identifier === joyTouchId) {
+                        joyTouchId = null;
+                        joyKnob.style.transform = 'translate(0px, 0px)';
+                        setKey('KeyA', false);
+                        setKey('KeyD', false);
+                        if (!inVehicle) {
+                            setKey('KeyW', false);
+                            setKey('KeyS', false);
+                        }
+                    }
+                }
+            };
+
+            window.addEventListener('touchend', resetJoystick, { passive: true });
+            window.addEventListener('touchcancel', resetJoystick, { passive: true });
+
+            // تحريك الكاميرا بالسحب على أي مكان فارغ بالشاشة
             let camTouchId = null;
             let lastX = 0;
             let lastY = 0;
 
             window.addEventListener('touchstart', (e) => {
                 for (const t of e.changedTouches) {
-                    if (!t.target.closest('.touch-btn') && camTouchId === null) {
+                    if (!t.target.closest('.hud-btn') && !t.target.closest('#joystick-zone') && camTouchId === null) {
                         camTouchId = t.identifier;
                         lastX = t.clientX;
                         lastY = t.clientY;
@@ -179,8 +427,8 @@
                 for (const t of e.changedTouches) {
                     if (t.identifier === camTouchId) {
                         e.preventDefault();
-                        const dx = (t.clientX - lastX) * 1.4;
-                        const dy = (t.clientY - lastY) * 1.4;
+                        const dx = (t.clientX - lastX) * 1.5;
+                        const dy = (t.clientY - lastY) * 1.5;
                         lastX = t.clientX;
                         lastY = t.clientY;
                         if (world && world.cameraOperator) {
@@ -192,9 +440,7 @@
 
             const endCam = (e) => {
                 for (const t of e.changedTouches) {
-                    if (t.identifier === camTouchId) {
-                        camTouchId = null;
-                    }
+                    if (t.identifier === camTouchId) camTouchId = null;
                 }
             };
 
